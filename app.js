@@ -3,6 +3,42 @@ const form = document.getElementById("chatForm");
 const input = document.getElementById("messageInput");
 const clearChat = document.getElementById("clearChat");
 const suggestions = document.getElementById("suggestions");
+const voiceToggle = document.getElementById("voiceToggle");
+const speech = "speechSynthesis" in window ? window.speechSynthesis : null;
+let voiceEnabled = localStorage.getItem("m4o-voice-enabled") !== "false";
+
+function updateVoiceToggle() {
+  voiceToggle.setAttribute("aria-pressed", String(voiceEnabled));
+  voiceToggle.setAttribute("aria-label", `Turn voice ${voiceEnabled ? "off" : "on"}`);
+  voiceToggle.querySelector("span").textContent = `Voice ${voiceEnabled ? "on" : "off"}`;
+}
+
+function speak(text) {
+  if (!speech || !voiceEnabled) return;
+
+  speech.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voices = speech.getVoices();
+  const englishVoices = voices.filter(voice => voice.lang.toLowerCase().startsWith("en"));
+  const maleName = /\b(male|man|david|mark|guy|james|daniel|alex|tom|george|fred|rishi)\b/i;
+  utterance.voice = englishVoices.find(voice => maleName.test(voice.name)) || englishVoices[0] || null;
+  utterance.pitch = 0.85;
+  utterance.rate = 0.96;
+  speech.speak(utterance);
+}
+
+if (!speech) {
+  voiceToggle.disabled = true;
+  voiceToggle.title = "Voice playback is not supported in this browser.";
+} else {
+  updateVoiceToggle();
+  voiceToggle.addEventListener("click", () => {
+    voiceEnabled = !voiceEnabled;
+    localStorage.setItem("m4o-voice-enabled", String(voiceEnabled));
+    updateVoiceToggle();
+    if (!voiceEnabled) speech.cancel();
+  });
+}
 
 function addMessage(text, role) {
   const row = document.createElement("div");
@@ -131,7 +167,9 @@ async function sendMessage(text) {
   typing.classList.add("typing");
   await new Promise(resolve => setTimeout(resolve, 320));
   typing.classList.remove("typing");
-  typing.textContent = getAnswer(value);
+  const answer = getAnswer(value);
+  typing.textContent = answer;
+  speak(answer);
   chat.scrollTop = chat.scrollHeight;
 }
 
@@ -151,3 +189,4 @@ clearChat.addEventListener("click", () => {
   addMessage("Chat cleared. What would you like to ask?", "assistant");
   input.focus();
 });
+
