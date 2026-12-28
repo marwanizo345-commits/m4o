@@ -93,17 +93,20 @@ async function sendMessage(text) {
     "M4O is thinking...",
     "assistant"
   );
+let data;
+try {
+  const rawText = await response.text();
+  const start = rawText.indexOf('{');
+  const end = rawText.lastIndexOf('}') + 1;
+  const cleanText = rawText.slice(start, end);
+  data = JSON.parse(cleanText);
+} catch (err) {
+  console.error(err);
+  data = { reply: "Oops! Try again!" };
+}
 
-  try {
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ messages })
-    });
-
-    const data = await response.json();
+  
+  
 
     if (!response.ok) {
       throw new Error(data.error || "AI connection failed.");
