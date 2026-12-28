@@ -1,72 +1,80 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#09090f">
-  <title>M4O - AI Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#212121">
+  <title>M4O AI</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
-
 <body>
-  <main class="app">
-    <header class="header">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-top">
       <div class="brand">
-        <div class="logo">M4O</div>
-        <div>
-          <h1>M4O</h1>
-          <p><span class="status-dot"></span> AI Assistant Online</p>
-        </div>
+        <div class="logo">M</div>
+        <span>M4O</span>
       </div>
+      <button id="closeSidebar" class="side-action">✕</button>
+    </div>
 
-      <button id="clearChat" class="icon-button">
-        Clear chat
-      </button>
+    <button class="new-chat" id="clearChat">
+      <span>＋</span> New chat
+    </button>
+
+    <div class="history">
+      <p class="history-title">YOUR ASSISTANT</p>
+      <div class="history-item">✦ M4O AI Assistant</div>
+    </div>
+
+    <div class="profile">
+      <div class="profile-avatar">M</div>
+      <div>
+        <strong>M4O</strong>
+        <small>Personal AI Assistant</small>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button id="openSidebar" class="menu-button">☰</button>
+      <span class="mobile-brand">M4O <span>AI</span></span>
+      <div class="model-name">M4O Assistant⌄</div>
     </header>
 
-    <section class="welcome">
-      <h2>Welcome to M4O</h2>
-      <p>Your personal AI assistant. Ask me anything!</p>
+    <section class="chat" id="chat">
+      <div class="welcome-screen" id="welcome">
+        <div class="welcome-logo">M4O</div>
+        <h1>What can I help with?</h1>
+        <p>Your ideas start here.</p>
+      </div>
     </section>
 
-    <section id="chat" class="chat" aria-live="polite"></section>
+    <div class="bottom-area">
+      <div class="suggestions" id="suggestions">
+        <button data-question="Explain something interesting to me">✦ Explore ideas</button>
+        <button data-question="Help me learn something new">📚 Learn</button>
+        <button data-question="Give me creative ideas">✎ Create</button>
+      </div>
 
-    <section id="suggestions" class="suggestions">
-      <button data-question="Tell me something interesting">
-        Something interesting
-      </button>
-      <button data-question="Help me with my homework">
-        Help with homework
-      </button>
-      <button data-question="Give me a creative idea">
-        Creative ideas
-      </button>
-    </section>
+      <form id="chatForm" class="input-area">
+        <button type="button" class="plus-button" aria-label="More options">＋</button>
+        <input
+          id="messageInput"
+          type="text"
+          placeholder="Message M4O"
+          autocomplete="off"
+          required
+        >
+        <button type="button" id="voiceToggle" class="voice-button" aria-label="Toggle voice">◖))</button>
+        <button type="submit" class="send-button" aria-label="Send message">↑</button>
+      </form>
 
-    <form id="chatForm" class="input-area">
-      <input
-        id="messageInput"
-        type="text"
-        placeholder="Message M4O..."
-        autocomplete="off"
-        required
-      >
-
-      <button id="voiceToggle" type="button" class="voice-button">
-        Voice <span>on</span>
-      </button>
-
-      <button type="submit" class="send-button">
-        Send
-      </button>
-    </form>
-
-    <footer>
-      M4O AI Assistant
-    </footer>
+      <p class="disclaimer">M4O can make mistakes. Check important information.</p>
+    </div>
   </main>
 </body>
 </html>
-
