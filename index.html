@@ -1,59 +1,72 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>M4O Assistant</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%235b55d9%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2222%22 font-weight=%22700%22 fill=%22white%22>M4O</text></svg>">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="theme-color" content="#09090f">
+  <title>M4O - AI Assistant</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
+
 <body>
-  <main class="app-shell">
-    <header class="topbar">
+  <main class="app">
+    <header class="header">
       <div class="brand">
-        <div class="brand-mark">M4O</div>
+        <div class="logo">M4O</div>
         <div>
           <h1>M4O</h1>
-          <p><span class="status-dot"></span>Personal AI assistant</p>
+          <p><span class="status-dot"></span> AI Assistant Online</p>
         </div>
       </div>
-        <button class="voice-button" id="voiceToggle" type="button" aria-pressed="true" aria-label="Turn voice off">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/>
-          </svg>
-          <span>Voice on</span>
-        </button>
-      <button class="clear-button" id="clearChat" type="button" aria-label="Clear chat">
-        <span>New chat</span>
+
+      <button id="clearChat" class="icon-button">
+        Clear chat
       </button>
     </header>
 
-    <section class="chat" id="chat" aria-live="polite">
-      <div class="message-row assistant">
-        <div class="avatar">M4O</div>
-        <div class="bubble">
-          Hello! I'm M4O, created by Marwan Mohamed Eldawy. Ask me about life, science, math, or everyday basics.
-        </div>
-      </div>
+    <section class="welcome">
+      <h2>Welcome to M4O</h2>
+      <p>Your personal AI assistant. Ask me anything!</p>
     </section>
 
-    <section class="suggestions" id="suggestions" aria-label="Suggested questions">
-      <button type="button" data-question="Who is your creator?">Who created you?</button>
-      <button type="button" data-question="Explain photosynthesis">Explain photosynthesis</button>
-      <button type="button" data-question="Solve 25 * 8">Solve 25 × 8</button>
-      <button type="button" data-question="Give me a healthy tip">Healthy tip</button>
+    <section id="chat" class="chat" aria-live="polite"></section>
+
+    <section id="suggestions" class="suggestions">
+      <button data-question="Tell me something interesting">
+        Something interesting
+      </button>
+      <button data-question="Help me with my homework">
+        Help with homework
+      </button>
+      <button data-question="Give me a creative idea">
+        Creative ideas
+      </button>
     </section>
 
-    <form class="composer" id="chatForm">
-      <label class="sr-only" for="messageInput">Message M4O</label>
-      <input id="messageInput" type="text" autocomplete="off" placeholder="Ask M4O anything..." maxlength="500">
-      <button id="sendButton" type="submit" aria-label="Send message">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 19V5m0 0L6 11m6-6 6 6"/>
-        </svg>
+    <form id="chatForm" class="input-area">
+      <input
+        id="messageInput"
+        type="text"
+        placeholder="Message M4O..."
+        autocomplete="off"
+        required
+      >
+
+      <button id="voiceToggle" type="button" class="voice-button">
+        Voice <span>on</span>
+      </button>
+
+      <button type="submit" class="send-button">
+        Send
       </button>
     </form>
+
+    <footer>
+      M4O AI Assistant
+    </footer>
   </main>
-  <script src="app.js"></script>
 </body>
 </html>
+
