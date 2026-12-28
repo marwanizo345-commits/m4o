@@ -19,10 +19,13 @@ app.post("/api/chat", async (req, res) => {
 
   if (
     !messages.length ||
+    messages.length > 20 ||
     messages.some(
       message =>
         !["user", "assistant"].includes(message.role) ||
-        typeof message.content !== "string"
+        typeof message.content !== "string" ||
+        !message.content.trim() ||
+        message.content.length > 20_000
     )
   ) {
     return res.status(400).json({ error: "Please send a valid message." });
@@ -46,7 +49,11 @@ app.post("/api/chat", async (req, res) => {
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
         instructions:
-          "You are M4O, a helpful personal AI assistant created by Marwan Mohamed Eldawy. Be friendly, clear, accurate, creative, and age-appropriate.",
+          "You are M4O, a helpful personal AI assistant created by Marwan Mohamed Eldawy. " +
+          "Answer the user's request directly and completely. Use clear language, maintain " +
+          "conversation context, ask a short clarifying question only when essential, and " +
+          "distinguish facts from uncertainty. Be friendly, accurate, creative, and " +
+          "age-appropriate. Do not claim to have done actions or accessed files you cannot.",
         input: messages
       })
     });
