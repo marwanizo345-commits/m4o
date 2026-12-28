@@ -437,4 +437,4 @@ clearChat.addEventListener("click", () => {
   addMessage("Chat cleared. What would you like to ask?", "assistant");
   input.focus();
 });
-
+const sendButton = document.getElementById("sendButton");
