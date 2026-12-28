@@ -1,5 +1,4 @@
 
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
@@ -14,13 +13,20 @@ export default async function handler(req, res) {
       throw new Error("Missing API key");
     }
 
-    const messages = Array.isArray(req.body.messages)
+    const messages = Array.isArray(req.body?.messages)
       ? req.body.messages.slice(-20)
       : [];
 
-    if (!messages.length) {
+    if (
+      messages.length === 0 ||
+      messages.some(
+        m =>
+          !["user", "assistant"].includes(m.role) ||
+          typeof m.content !== "string"
+      )
+    ) {
       return res.status(400).json({
-        error: "Please send a message."
+        error: "Invalid messages"
       });
     }
 
@@ -44,7 +50,9 @@ export default async function handler(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error?.message || "AI request failed");
+      throw new Error(
+        data.error?.message || "AI request failed"
+      );
     }
 
     return res.status(200).json({
@@ -59,3 +67,4 @@ export default async function handler(req, res) {
     });
   }
 }
+
