@@ -7,21 +7,26 @@ const clearChat = document.getElementById("clearChat");
 const suggestions = document.getElementById("suggestions");
 const voiceToggle = document.getElementById("voiceToggle");
 
-const speech = "speechSynthesis" in window
-  ? window.speechSynthesis
-  : null;
-
-let voiceEnabled =
-  localStorage.getItem("m4o-voice-enabled") !== "false";
+const sidebar = document.getElementById("sidebar");
+const openSidebar = document.getElementById("openSidebar");
+const closeSidebar = document.getElementById("closeSidebar");
+const welcome = document.getElementById("welcome");
 
 let messages = [];
 let isSending = false;
+let voiceEnabled = localStorage.getItem("m4o-voice") !== "false";
+
+const speech = "speechSynthesis" in window
+  ? window.speechSynthesis
+  : null;
 
 function scrollToBottom() {
   chat.scrollTop = chat.scrollHeight;
 }
 
 function addMessage(text, role) {
+  if (welcome) welcome.hidden = true;
+
   const row = document.createElement("div");
   row.className = `message-row ${role}`;
 
@@ -40,7 +45,6 @@ function addMessage(text, role) {
   chat.appendChild(row);
 
   scrollToBottom();
-
   return bubble;
 }
 
@@ -50,20 +54,16 @@ function speak(text) {
   speech.cancel();
 
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = 0.96;
-  utterance.pitch = 0.9;
-
+  utterance.rate = 1;
   speech.speak(utterance);
 }
 
-function updateVoiceToggle() {
-  voiceToggle.setAttribute(
-    "aria-pressed",
-    String(voiceEnabled)
-  );
+function updateVoice() {
+  const span = voiceToggle.querySelector("span");
 
-  voiceToggle.querySelector("span").textContent =
-    voiceEnabled ? "on" : "off";
+  if (span) span.textContent = voiceEnabled ? "on" : "off";
+
+  voiceToggle.style.opacity = voiceEnabled ? "1" : ".5";
 }
 
 async function sendMessage(text) {
@@ -74,19 +74,16 @@ async function sendMessage(text) {
   isSending = true;
 
   addMessage(value, "user");
-  input.value = "";
-
-  suggestions.hidden = true;
 
   messages.push({
     role: "user",
     content: value
   });
 
-  const typing = addMessage(
-    "M4O is thinking...",
-    "assistant"
-  );
+  input.value = "";
+  suggestions.hidden = true;
+
+  const typing = addMessage("Thinking...", "assistant");
 
   try {
     const response = await fetch("/api/chat", {
@@ -102,10 +99,10 @@ async function sendMessage(text) {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "AI connection failed.");
+      throw new Error(data.error || "Connection failed");
     }
 
-    const answer = data.reply || "Please try again.";
+    const answer = data.reply || "I couldn't generate a reply.";
 
     typing.textContent = answer;
 
@@ -117,7 +114,7 @@ async function sendMessage(text) {
     speak(answer);
 
   } catch (error) {
-    typing.textContent = "Sorry! " + error.message;
+    typing.textContent = "Error: " + error.message;
     messages.pop();
 
   } finally {
@@ -127,48 +124,52 @@ async function sendMessage(text) {
   }
 }
 
-form.addEventListener("submit", function(event) {
+form.addEventListener("submit", event => {
   event.preventDefault();
   sendMessage(input.value);
 });
 
-suggestions.addEventListener("click", function(event) {
+suggestions.addEventListener("click", event => {
   const button = event.target.closest("[data-question]");
 
-  if (button) {
-    sendMessage(button.dataset.question);
-  }
+  if (button) sendMessage(button.dataset.question);
 });
 
-clearChat.addEventListener("click", function() {
+clearChat.addEventListener("click", () => {
   messages = [];
   chat.replaceChildren();
+
+  if (welcome) welcome.hidden = false;
+
   suggestions.hidden = false;
 
-  addMessage(
-    "Hello! I'm M4O. What would you like to talk about?",
-    "assistant"
-  );
+  if (sidebar) sidebar.classList.remove("open");
+
+  input.focus();
 });
 
-voiceToggle.addEventListener("click", function() {
+voiceToggle.addEventListener("click", () => {
   voiceEnabled = !voiceEnabled;
 
-  localStorage.setItem(
-    "m4o-voice-enabled",
-    String(voiceEnabled)
-  );
+  localStorage.setItem("m4o-voice", String(voiceEnabled));
 
-  updateVoiceToggle();
+  updateVoice();
 
-  if (!voiceEnabled && speech) {
-    speech.cancel();
-  }
+  if (!voiceEnabled && speech) speech.cancel();
 });
 
-updateVoiceToggle();
+if (openSidebar) {
+  openSidebar.addEventListener("click", () => {
+    sidebar.classList.add("open");
+  });
+}
 
-addMessage(
-  "Hello! I'm M4O. How can I help you today?",
-  "assistant"
-);
+if (closeSidebar) {
+  closeSidebar.addEventListener("click", () => {
+    sidebar.classList.remove("open");
+  });
+}
+
+updateVoice();
+
+addMessage("Hello! I'm M4O. What can I help you with today?", "assistant");
