@@ -438,3 +438,6 @@ clearChat.addEventListener("click", () => {
   input.focus();
 });
 const sendButton = document.getElementById("sendButton");
+sendButton.addEventListener("click", () => {
+  sendMessage(input.value);
+});
