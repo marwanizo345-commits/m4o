@@ -1,51 +1,82 @@
 
+const path = require("path");
+require("dotenv").config();
 const express = require("express");
-const OpenAI = require("openai");
 
 const app = express();
 
 app.use(express.json({ limit: "1mb" }));
+app.use(express.static(__dirname));
 
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
+app.get("/api/health", (_req, res) => {
+  res.json({ ok: true, assistant: "M4O" });
 });
 
-const MODEL = process.env.OPENAI_MODEL || "gpt-6.3-astra";
-
 app.post("/api/chat", async (req, res) => {
-  try {
-    const messages = Array.isArray(req.body.messages)
-      ? req.body.messages.slice(-20)
-      : [];
+  const messages = Array.isArray(req.body?.messages)
+    ? req.body.messages.slice(-20)
+    : [];
 
-    if (!messages.length) {
-      return res.status(400).json({
-        error: "Please send a message."
-      });
+  if (
+    !messages.length ||
+    messages.some(
+      message =>
+        !["user", "assistant"].includes(message.role) ||
+        typeof message.content !== "string"
+    )
+  ) {
+    return res.status(400).json({ error: "Please send a valid message." });
+  }
+
+  const apiKey = process.env.OPENAI_API_KEY;
+
+  if (!apiKey) {
+    return res.status(503).json({
+      error: "M4O needs an OPENAI_API_KEY configured on the server."
+    });
+  }
+
+  try {
+    const response = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+        instructions:
+          "You are M4O, a helpful personal AI assistant created by Marwan Mohamed Eldawy. Be friendly, clear, accurate, creative, and age-appropriate.",
+        input: messages
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || "The AI service request failed.");
     }
 
-    const response = await client.responses.create({
-      model: MODEL,
-      instructions:
-        "You are M4O, a helpful AI assistant created by Marwan Mohamed Eldawy. Be friendly, accurate, and age-appropriate.",
-      input: messages,
-      tools: [{ type: "web_search" }]
-    });
-
     res.json({
-      reply: response.output_text
+      reply: data.output_text || "I couldn't generate a reply yet."
     });
-
   } catch (error) {
-    console.error(error.message);
-
+    console.error("M4O error:", error.message);
     res.status(500).json({
-      error: "M4O could not connect. Check the server configuration."
+      error: "M4O couldn't connect. Please try again."
     });
   }
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, "0.0.0.0", () => {
-  console.log("M4O server is running!");
+app.get("*", (_req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
 });
+
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`M4O server is running on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

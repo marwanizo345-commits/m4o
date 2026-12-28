@@ -16,9 +16,17 @@ let messages = [];
 let isSending = false;
 let voiceEnabled = localStorage.getItem("m4o-voice") !== "false";
 
-const speech = "speechSynthesis" in window
-  ? window.speechSynthesis
-  : null;
+const speech = "speechSynthesis" in window ? window.speechSynthesis : null;
+
+function setInitialView() {
+  if (welcome) {
+    chat.replaceChildren(welcome);
+    welcome.hidden = false;
+  } else {
+    chat.replaceChildren();
+    addMessage("Hello! I'm M4O. What can I help you with today?", "assistant");
+  }
+}
 
 function scrollToBottom() {
   chat.scrollTop = chat.scrollHeight;
@@ -33,7 +41,7 @@ function addMessage(text, role) {
   if (role === "assistant") {
     const avatar = document.createElement("div");
     avatar.className = "avatar";
-    avatar.textContent = "M4O";
+    avatar.textContent = "M";
     row.appendChild(avatar);
   }
 
@@ -72,6 +80,7 @@ async function sendMessage(text) {
   if (!value || isSending) return;
 
   isSending = true;
+  form.setAttribute("aria-busy", "true");
 
   addMessage(value, "user");
 
@@ -84,6 +93,9 @@ async function sendMessage(text) {
   suggestions.hidden = true;
 
   const typing = addMessage("Thinking...", "assistant");
+  typing.classList.add("typing");
+  typing.textContent = "";
+  typing.innerHTML = '<span></span><span></span><span></span>';
 
   try {
     const response = await fetch("/api/chat", {
@@ -104,6 +116,7 @@ async function sendMessage(text) {
 
     const answer = data.reply || "I couldn't generate a reply.";
 
+    typing.classList.remove("typing");
     typing.textContent = answer;
 
     messages.push({
@@ -114,11 +127,13 @@ async function sendMessage(text) {
     speak(answer);
 
   } catch (error) {
+    typing.classList.remove("typing");
     typing.textContent = "Error: " + error.message;
     messages.pop();
 
   } finally {
     isSending = false;
+    form.removeAttribute("aria-busy");
     scrollToBottom();
     input.focus();
   }
@@ -129,6 +144,13 @@ form.addEventListener("submit", event => {
   sendMessage(input.value);
 });
 
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+
 suggestions.addEventListener("click", event => {
   const button = event.target.closest("[data-question]");
 
@@ -137,9 +159,7 @@ suggestions.addEventListener("click", event => {
 
 clearChat.addEventListener("click", () => {
   messages = [];
-  chat.replaceChildren();
-
-  if (welcome) welcome.hidden = false;
+  setInitialView();
 
   suggestions.hidden = false;
 
@@ -171,5 +191,3 @@ if (closeSidebar) {
 }
 
 updateVoice();
-
-addMessage("Hello! I'm M4O. What can I help you with today?", "assistant");
