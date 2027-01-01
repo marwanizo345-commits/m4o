@@ -1,6 +1,6 @@
-# M4O
+# Chat FREEKIKO
 
-M4O is a personal AI assistant website with a responsive chat interface and an Express API.
+Chat FREEKIKO is a personal AI assistant website with a responsive chat interface and an Express API.
 
 ## Run locally
 
