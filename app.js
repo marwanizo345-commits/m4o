@@ -1,7 +1,6 @@
 
 
-
-  const span = voiceTogconst chat = document.getElementById("chat");
+const chat = document.getElementById("chat");
 const form = document.getElementById("chatForm");
 const input = document.getElementById("messageInput");
 const clearChat = document.getElementById("clearChat");
@@ -17,15 +16,16 @@ let messages = [];
 let isSending = false;
 let voiceEnabled = localStorage.getItem("m4o-voice") !== "false";
 
-const speech = "speechSynthesis" in window ? window.speechSynthesis : null;
+const speech = "speechSynthesis" in window
+  ? window.speechSynthesis
+  : null;
 
 function setInitialView() {
+  chat.replaceChildren();
+
   if (welcome) {
-    chat.replaceChildren(welcome);
+    chat.appendChild(welcome);
     welcome.hidden = false;
-  } else {
-    chat.replaceChildren();
-    addMessage("Hello! I'm M4O. What can I help you with today?", "assistant");
   }
 }
 
@@ -63,16 +63,19 @@ function speak(text) {
   speech.cancel();
 
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = 1;
   speech.speak(utterance);
 }
 
 function updateVoice() {
-gle.querySelector("span");
+  const span = voiceToggle?.querySelector("span");
 
-  if (span) span.textContent = voiceEnabled ? "on" : "off";
+  if (span) {
+    span.textContent = voiceEnabled ? "on" : "off";
+  }
 
-  voiceToggle.style.opacity = voiceEnabled ? "1" : ".5";
+  if (voiceToggle) {
+    voiceToggle.style.opacity = voiceEnabled ? "1" : ".5";
+  }
 }
 
 async function sendMessage(text) {
@@ -91,12 +94,10 @@ async function sendMessage(text) {
   });
 
   input.value = "";
-  suggestions.hidden = true;
+
+  if (suggestions) suggestions.hidden = true;
 
   const typing = addMessage("Thinking...", "assistant");
-  typing.classList.add("typing");
-  typing.textContent = "";
-  typing.innerHTML = '<span></span><span></span><span></span>';
 
   try {
     const response = await fetch("/api/chat", {
@@ -115,20 +116,20 @@ async function sendMessage(text) {
       throw new Error(data.error || "Connection failed");
     }
 
-    const answer = data.reply || "I couldn't generate a reply.";
+    if (!data.reply) {
+      throw new Error("AI returned an empty reply");
+    }
 
-    typing.classList.remove("typing");
-    typing.textContent = answer;
+    typing.textContent = data.reply;
 
     messages.push({
       role: "assistant",
-      content: answer
+      content: data.reply
     });
 
-    speak(answer);
+    speak(data.reply);
 
   } catch (error) {
-    typing.classList.remove("typing");
     typing.textContent = "Error: " + error.message;
     messages.pop();
 
@@ -152,24 +153,25 @@ input.addEventListener("keydown", event => {
   }
 });
 
-suggestions.addEventListener("click", event => {
+suggestions?.addEventListener("click", event => {
   const button = event.target.closest("[data-question]");
 
-  if (button) sendMessage(button.dataset.question);
+  if (button) {
+    sendMessage(button.dataset.question);
+  }
 });
 
-clearChat.addEventListener("click", () => {
+clearChat?.addEventListener("click", () => {
   messages = [];
   setInitialView();
 
-  suggestions.hidden = false;
-
+  if (suggestions) suggestions.hidden = false;
   if (sidebar) sidebar.classList.remove("open");
 
   input.focus();
 });
 
-voiceToggle.addEventListener("click", () => {
+voiceToggle?.addEventListener("click", () => {
   voiceEnabled = !voiceEnabled;
 
   localStorage.setItem("m4o-voice", String(voiceEnabled));
@@ -179,16 +181,12 @@ voiceToggle.addEventListener("click", () => {
   if (!voiceEnabled && speech) speech.cancel();
 });
 
-if (openSidebar) {
-  openSidebar.addEventListener("click", () => {
-    sidebar.classList.add("open");
-  });
-}
+openSidebar?.addEventListener("click", () => {
+  sidebar?.classList.add("open");
+});
 
-if (closeSidebar) {
-  closeSidebar.addEventListener("click", () => {
-    sidebar.classList.remove("open");
-  });
-}
+closeSidebar?.addEventListener("click", () => {
+  sidebar?.classList.remove("open");
+});
 
 updateVoice();
