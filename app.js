@@ -1,6 +1,7 @@
 
 
-const chat = document.getElementById("chat");
+
+  const span = voiceTogconst chat = document.getElementById("chat");
 const form = document.getElementById("chatForm");
 const input = document.getElementById("messageInput");
 const clearChat = document.getElementById("clearChat");
@@ -67,7 +68,7 @@ function speak(text) {
 }
 
 function updateVoice() {
-  const span = voiceToggle.querySelector("span");
+gle.querySelector("span");
 
   if (span) span.textContent = voiceEnabled ? "on" : "off";
 
