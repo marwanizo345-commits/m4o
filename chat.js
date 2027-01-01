@@ -49,8 +49,17 @@ export default async function handler(req, res) {
       }
     );
 
-    const data = await response.json();
 
+    const text = await response.text();
+
+let data;
+
+try {
+    data = JSON.parse(text);
+} catch (error) {
+    console.error("Server response:", text);
+    throw new Error("Server did not return valid JSON. Check the API endpoint.");
+}
     if (!response.ok) {
       return res.status(response.status).json({
         error: data.error?.message || "OpenAI API error"
