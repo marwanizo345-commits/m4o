@@ -1,82 +1,78 @@
-
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Method not allowed"
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  const messages = Array.isArray(req.body?.messages)
+    ? req.body.messages.slice(-20)
+    : [];
+
+  if (
+    messages.length === 0 ||
+    messages.length > 20 ||
+    messages.some(
+      message =>
+        !["user", "assistant"].includes(message.role) ||
+        typeof message.content !== "string" ||
+        !message.content.trim() ||
+        message.content.length > 20_000
+    )
+  ) {
+    return res.status(400).json({ error: "Please send a valid message." });
+  }
+
+  const apiKey = process.env.OPENAI_API_KEY;
+
+  if (!apiKey) {
+    return res.status(503).json({
+      error: "M4O needs an OPENAI_API_KEY configured on the server."
     });
   }
 
   try {
-    const apiKey = process.env.OPENAI_API_KEY;
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are M4O, a helpful personal AI assistant created by Marwan Mohamed Eldawy. " +
+              "Answer clearly and directly, maintain conversation context, and distinguish facts " +
+              "from uncertainty."
+          },
+          ...messages
+        ]
+      })
+    });
 
-    if (!apiKey) {
-      return res.status(500).json({
-        error: "Missing API key"
-      });
-    }
+    const data = await response.json();
 
-    const messages = Array.isArray(req.body?.messages)
-      ? req.body.messages.slice(-20)
-      : [];
-
-    if (
-      messages.length === 0 ||
-      messages.some(
-        m =>
-          !["user", "assistant"].includes(m.role) ||
-          typeof m.content !== "string"
-      )
-    ) {
-      return res.status(400).json({
-        error: "Invalid messages"
-      });
-    }
-
-const response = await fetch("/api/chat", {
-  
-  
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({
-    messages: messages
-  })
-});
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
-          messages: messages,
-          temperature: 0.7
-        })
-      }
-    );
-
-
-    const text = await response.text();
-
-let data;
-
-try {
-    data = JSON.parse(text);
-} catch (error) {
-    console.error("Server response:", text);
-    throw new Error("Server did not return valid JSON. Check the API endpoint.");
-}
     if (!response.ok) {
       return res.status(response.status).json({
         error: data.error?.message || "OpenAI API error"
       });
     }
 
-    return res.status(200).json({
-      reply: data.choices?.[0]?.message?.content || ""
-    });
+    const reply = data.choices?.[0]?.message?.content;
 
+    if (!reply) {
+      return res.status(502).json({
+        error: "M4O received an empty reply from the AI service."
+      });
+    }
+
+    return res.status(200).json({ reply });
   } catch (error) {
+    console.error("M4O error:", error);
     return res.status(500).json({
-      error: error.message || "Server error"
+      error: "M4O couldn't connect. Please try again."
     });
   }
 }

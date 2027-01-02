@@ -15,11 +15,11 @@ Chat FREEKIKO is a personal AI assistant website with a responsive chat interfac
    ```
 4. Open `http://localhost:3000`.
 
-`OPENAI_MODEL` is optional and defaults to `gpt-4.1-mini`.
+`OPENAI_MODEL` is optional and defaults to `gpt-4o-mini`.
 
-## Deploy to Vercel
+## Deploy
 
-The repository includes a Vercel serverless handler at `api/chat.js`. Add
-`OPENAI_API_KEY` to the Vercel project's Environment Variables settings. Optionally
-set `OPENAI_MODEL`; the deployment will not answer questions until the API key is
-configured.
+The repository includes serverless handlers for Vercel and Netlify and a Cloudflare
+Worker entry point. Add `OPENAI_API_KEY` to the deployment's Environment Variables
+settings. Optionally set `OPENAI_MODEL`; the deployment will not answer questions
+until the API key is configured.

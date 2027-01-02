@@ -110,7 +110,14 @@ async function sendMessage(text) {
       })
     });
 
-    const data = await response.json();
+    const text = await response.text();
+    let data;
+
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error("The server returned an invalid response");
+    }
 
     if (!response.ok) {
       throw new Error(data.error || "Connection failed");

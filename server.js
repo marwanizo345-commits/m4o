@@ -1,5 +1,4 @@
 
-const path = require("path");
 require("dotenv").config();
 const express = require("express");
 
@@ -40,21 +39,26 @@ app.post("/api/chat", async (req, res) => {
   }
 
   try {
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-        instructions:
-          "You are M4O, a helpful personal AI assistant created by Marwan Mohamed Eldawy. " +
-          "Answer the user's request directly and completely. Use clear language, maintain " +
-          "conversation context, ask a short clarifying question only when essential, and " +
-          "distinguish facts from uncertainty. Be friendly, accurate, creative, and " +
-          "age-appropriate. Do not claim to have done actions or accessed files you cannot.",
-        input: messages
+        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are M4O, a helpful personal AI assistant created by Marwan Mohamed Eldawy. " +
+              "Answer the user's request directly and completely. Use clear language, maintain " +
+              "conversation context, ask a short clarifying question only when essential, and " +
+              "distinguish facts from uncertainty. Be friendly, accurate, creative, and " +
+              "age-appropriate. Do not claim to have done actions or accessed files you cannot."
+          },
+          ...messages
+        ]
       })
     });
 
@@ -64,9 +68,15 @@ app.post("/api/chat", async (req, res) => {
       throw new Error(data.error?.message || "The AI service request failed.");
     }
 
-    res.json({
-      reply: data.output_text || "I couldn't generate a reply yet."
-    });
+    const reply = data.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      return res.status(502).json({
+        error: "M4O received an empty reply from the AI service."
+      });
+    }
+
+    res.json({ reply });
   } catch (error) {
     console.error("M4O error:", error.message);
     res.status(500).json({
@@ -75,8 +85,14 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-app.get("*", (_req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+app.use((error, _req, res, next) => {
+  if (error instanceof SyntaxError && "body" in error) {
+    return res.status(400).json({
+      error: "Request body must be valid JSON."
+    });
+  }
+
+  return next(error);
 });
 
 if (require.main === module) {
