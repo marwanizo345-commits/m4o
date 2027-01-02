@@ -42,11 +42,6 @@ const response = await fetch("/api/chat", {
     messages: messages
   })
 });
-
-  
-    
-        method: "POST",
-        headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${apiKey}`
         },
