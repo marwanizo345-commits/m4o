@@ -452,3 +452,235 @@ button {
     max-width: 90%;
   }
 }
+
+/* M4O PREMIUM REDESIGN */
+:root {
+  --bg: #090b12;
+  --panel: #10131d;
+  --surface: #171b29;
+  --accent: #8b7cff;
+  --text: #f5f5ff;
+  --muted: #9298ad;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, #30245b55, transparent 50%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.sidebar {
+  background: rgba(13, 16, 26, .96);
+  border-right: 1px solid #ffffff12;
+  padding: 22px 16px;
+}
+
+.brand {
+  letter-spacing: 1px;
+}
+
+.logo, .profile-avatar, .welcome-logo {
+  background: linear-gradient(135deg, #a18aff, #5b6dff);
+  box-shadow: 0 0 30px #8272ff35;
+}
+
+.new-chat {
+  background: linear-gradient(135deg, #29243f, #1b2032);
+  border: 1px solid #8b7cff55;
+  border-radius: 13px;
+  padding: 15px;
+  transition: .2s;
+}
+
+.new-chat:hover {
+  background: #30294c;
+  transform: translateY(-2px);
+}
+
+.history-item {
+  border-radius: 10px;
+  transition: .2s;
+}
+
+.history-item:hover {
+  background: #ffffff0c;
+}
+
+.profile {
+  border-color: #ffffff15;
+}
+
+.topbar {
+  height: 65px;
+  border-bottom: 1px solid #ffffff10;
+  background: #0c0f18aa;
+  backdrop-filter: blur(15px);
+}
+
+.model-name {
+  font-size: 15px;
+  letter-spacing: .3px;
+}
+
+.chat {
+  max-width: 900px;
+  padding-top: 35px;
+}
+
+.welcome-screen {
+  gap: 19px;
+}
+
+.welcome-logo {
+  width: 88px;
+  height: 88px;
+  border-radius: 28px;
+  font-size: 25px;
+}
+
+.welcome-screen h1 {
+  font-size: clamp(27px, 5vw, 38px);
+  letter-spacing: -1.2px;
+}
+
+.welcome-screen p {
+  color: var(--muted);
+}
+
+.message-row {
+  margin: 28px 0;
+  gap: 15px;
+}
+
+.bubble {
+  line-height: 1.8;
+  font-size: 15px;
+  border-radius: 20px;
+}
+
+.user .bubble {
+  background: linear-gradient(135deg, #39315e, #252b48);
+  border: 1px solid #8b7cff35;
+  padding: 14px 18px;
+}
+
+.assistant .bubble {
+  color: #e6e7f2;
+}
+
+.bottom-area {
+  max-width: 900px;
+  padding-bottom: 20px;
+}
+
+.suggestions button {
+  background: #151a29;
+  border: 1px solid #ffffff17;
+  border-radius: 14px;
+  padding: 11px 16px;
+  transition: .2s;
+}
+
+.suggestions button:hover {
+  background: #25233c;
+  border-color: #8b7cff88;
+  transform: translateY(-2px);
+}
+
+.input-area {
+  background: #171b29;
+  border: 1px solid #ffffff20;
+  border-radius: 22px;
+  padding: 11px 14px;
+  min-height: 62px;
+  box-shadow: 0 8px 35px #0005;
+  transition: .2s;
+}
+
+.input-area:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #8b7cff20;
+}
+
+.input-area input {
+  font-size: 15px;
+}
+
+.input-area input::placeholder {
+  color: #858ba1;
+}
+
+.plus-button, .voice-button {
+  color: #a9a4d9;
+  transition: .2s;
+}
+
+.plus-button:hover, .voice-button:hover {
+  color: white;
+}
+
+.send-button {
+  background: linear-gradient(135deg, #a18aff, #6475ff);
+  color: white;
+  border-radius: 14px;
+  width: 40px;
+  height: 40px;
+  font-size: 22px;
+  transition: .2s;
+}
+
+.send-button:hover {
+  transform: scale(1.07);
+  background: linear-gradient(135deg, #b6a5ff, #8290ff);
+}
+
+.disclaimer {
+  color: #737991;
+}
+
+button {
+  transition: background .2s, transform .2s;
+}
+
+@media(max-width:650px) {
+  .sidebar {
+    background: #10131d;
+    width: 285px;
+  }
+
+  .topbar {
+    padding: 0 15px;
+    height: 58px;
+  }
+
+  .chat {
+    padding: 20px 15px;
+  }
+
+  .welcome-logo {
+    width: 76px;
+    height: 76px;
+  }
+
+  .welcome-screen h1 {
+    font-size: 27px;
+  }
+
+  .bottom-area {
+    padding: 8px 12px 12px;
+  }
+
+  .suggestions {
+    gap: 7px;
+  }
+
+  .suggestions button {
+    padding: 9px 11px;
+  }
+
+  .input-area {
+    min-height: 56px;
+  }
+}
