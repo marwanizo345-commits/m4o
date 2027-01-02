@@ -33,9 +33,18 @@ export default async function handler(req, res) {
       });
     }
 
-    const response = await fetch(
-      "https://api.openai.com/v1/chat/completions",
-      {
+const response = await fetch("/api/chat", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    messages: messages
+  })
+});
+
+  
+    
         method: "POST",
         headers: {
           "Content-Type": "application/json",
