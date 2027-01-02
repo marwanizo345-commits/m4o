@@ -8,7 +8,7 @@ export default {
         const body = await request.json();
         const messages = body.messages;
 
-        if (!Array.isArray(messages) || !messages.length) {
+        if (!Array.isArray(messages) || messages.length === 0) {
           return Response.json(
             { error: "Invalid messages" },
             { status: 400 }
@@ -54,3 +54,4 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
+
